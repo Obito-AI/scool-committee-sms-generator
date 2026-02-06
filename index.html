@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>학교운영위원회 문자·메일 생성기</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+            font-size: 1.1em;
+        }
+        
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+            font-family: inherit;
+        }
+        
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #4facfe;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(79, 172, 254, 0.1);
+        }
+        
+        .message-type-selector {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .message-type-card {
+            border: 3px solid #e1e5e9;
+            border-radius: 15px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+            text-align: center;
+        }
+        
+        .message-type-card:hover {
+            border-color: #4facfe;
+            background: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .message-type-card.active {
+            border-color: #4facfe;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            box-shadow: 0 8px 20px rgba(79, 172, 254, 0.4);
+        }
+        
+        .message-type-card .icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+        
+        .message-type-card h3 {
+            font-size: 1.3em;
+            margin-bottom: 8px;
+        }
+        
+        .message-type-card p {
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+        
+        .meeting-type-selector {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .meeting-type-card {
+            border: 3px solid #e1e5e9;
+            border-radius: 15px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+            text-align: center;
+        }
+        
+        .meeting-type-card:hover {
+            border-color: #4facfe;
+            background: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .meeting-type-card.active {
+            border-color: #4facfe;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            box-shadow: 0 8px 20px rgba(79, 172, 254, 0.4);
+        }
+        
+        .meeting-type-card .icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+        
+        .meeting-type-card h3 {
+            font-size: 1.3em;
+            margin-bottom: 8px;
+        }
+        
+        .meeting-type-card p {
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+        
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        
+        .template-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+        
+        .template-card {
+            border: 2px solid #e1e5e9;
+            border-radius: 15px;
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+            text-align: center;
+        }
+        
+        .template-card:hover {
+            border-color: #4facfe;
+            background: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .template-card.active {
+            border-color: #4facfe;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            box-shadow: 0 5px 15px rgba(79, 172, 254, 0.3);
+        }
+        
+        .template-card .icon {
+            font-size: 24px;
+            margin-bottom: 6px;
+        }
+        
+        .template-card h3 {
+            margin-bottom: 4px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        
+        .template-card p {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+        
+        .agenda-container {
+            margin-bottom: 15px;
+        }
+        
+        .agenda-item {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            align-items: center;
+        }
+        
+        .agenda-input {
+            flex: 1;
+            padding: 10px 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 14px;
+            background: #f8f9fa;
+            transition: all 0.3s ease;
+        }
+        
+        .agenda-input:focus {
+            outline: none;
+            border-color: #4facfe;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(79, 172, 254, 0.1);
+        }
+        
+        .add-agenda-btn {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+        
+        .add-agenda-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3);
+        }
+        
+        .remove-agenda-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            min-width: 35px;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+        
+        .remove-agenda-btn:hover {
+            background: #c82333;
+            transform: scale(1.1);
+        }
+        
+        .preview-section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 30px 0;
+            border: 2px solid #e1e5e9;
+        }
+        
+        .preview-section h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+        
+        .email-subject {
+            background: white;
+            border: 2px solid #4facfe;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .email-subject-label {
+            color: #4facfe;
+            font-size: 12px;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+        
+        .message-preview {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 20px;
+            min-height: 150px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            color: #333;
+        }
+        
+        .char-count {
+            text-align: right;
+            margin-top: 10px;
+            font-size: 0.9em;
+            color: #666;
+        }
+        
+        .char-count.warning {
+            color: #ff6b6b;
+            font-weight: bold;
+        }
+        
+        .copy-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9em;
+            margin-top: 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .copy-btn:hover {
+            background: #218838;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #28a745;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .section-divider {
+            border-top: 2px solid #e1e5e9;
+            margin: 30px 0;
+        }
+        
+        @media (max-width: 768px) {
+            .content {
+                padding: 20px;
+            }
+            
+            .template-selector {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+            
+            .meeting-type-selector {
+                grid-template-columns: 1fr;
+            }
+            
+            .message-type-selector {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📱📧 학교운영위원회 문자·메일 문구 생성기</h1>
+            <p>문자 / 이메일 · 정기회 / 임시회 · 다양한 스타일</p>
+        </div>
+        
+        <div class="content">
+            <!-- 메시지 유형 선택 (문자 / 메일) -->
+            <div class="form-group">
+                <label>📮 메시지 유형 선택</label>
+                <div class="message-type-selector">
+                    <div class="message-type-card active" data-msgtype="sms">
+                        <div class="icon">📱</div>
+                        <h3>문자 메시지</h3>
+                        <p>SMS / LMS 문자 발송용</p>
+                    </div>
+                    <div class="message-type-card" data-msgtype="email">
+                        <div class="icon">📧</div>
+                        <h3>이메일</h3>
+                        <p>이메일 발송용 (제목 포함)</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="section-divider"></div>
+            
+            <!-- 회의 유형 선택 (정기회 / 임시회) -->
+            <div class="form-group">
+                <label>🏛️ 회의 유형 선택</label>
+                <div class="meeting-type-selector">
+                    <div class="meeting-type-card active" data-type="regular">
+                        <div class="icon">📅</div>
+                        <h3>정기회</h3>
+                        <p>정기적으로 개최되는 학교운영위원회</p>
+                    </div>
+                    <div class="meeting-type-card" data-type="special">
+                        <div class="icon">⚡</div>
+                        <h3>임시회</h3>
+                        <p>안건이 있을때 수시로 소집하는 임시 회의</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="section-divider"></div>
+            
+            <div class="form-group">
+                <label for="schoolName">학교명</label>
+                <input type="text" id="schoolName" placeholder="예: 인천OO초등학교">
+            </div>
+            
+            <div class="grid-2">
+                <div class="form-group">
+                    <label for="meetingDate">회의 날짜</label>
+                    <input type="date" id="meetingDate">
+                </div>
+                
+                <div class="form-group">
+                    <label for="meetingTime">회의 시간</label>
+                    <input type="time" id="meetingTime" value="14:00">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="meetingPlace">회의 장소</label>
+                <input type="text" id="meetingPlace" placeholder="예: 교장실, 회의실, 시청각실" value="교장실">
+            </div>
+            
+            <div class="form-group">
+                <label>💬 메시지 스타일 선택</label>
+                <div class="template-selector" id="templateSelector">
+                    <!-- 템플릿 카드들이 동적으로 생성됨 -->
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>📋 회의 안건</label>
+                <div class="agenda-container" id="agendaContainer">
+                    <div class="agenda-item">
+                        <input type="text" class="agenda-input" placeholder="예: 2026년도 예산 검토 및 승인">
+                        <button type="button" class="remove-agenda-btn" onclick="removeAgenda(this)" style="display: none;">❌</button>
+                    </div>
+                </div>
+                <button type="button" class="add-agenda-btn" onclick="addAgenda()">➕ 안건 추가</button>
+            </div>
+            
+            <div class="form-group">
+                <label for="additionalInfo">추가 안내사항 (선택)</label>
+                <textarea id="additionalInfo" placeholder="예: 주차장 이용 가능, 자료 지참, 마스크 착용 등"></textarea>
+            </div>
+            
+            <div class="preview-section">
+                <h3 id="previewTitle">📱 메시지 미리보기</h3>
+                <div id="emailSubjectContainer" style="display: none;">
+                    <div class="email-subject-label">📧 이메일 제목</div>
+                    <div class="email-subject" id="emailSubject"></div>
+                </div>
+                <div class="message-preview" id="messagePreview">메시지가 여기에 표시됩니다.
+메시지 유형과 회의 유형을 선택하고 정보를 입력하면 자동으로 생성됩니다.</div>
+                <div class="char-count" id="charCount">0자</div>
+                <button class="copy-btn" onclick="copyMessage()">📋 복사하기</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="notification" id="notification">복사되었습니다!</div>
+
+    <script>
+        const smsTemplates = {
+            regular: {
+                meeting: {
+                    icon: "📅",
+                    title: "정중한 안내",
+                    description: "격식있는 정기회",
+                    template: `🏫 [{schoolName}] 학교운영위원회 정기회 안내
+
+안녕하세요. 평소 우리 학교 교육 발전을 위해 애써주시는 학교운영위원님께 깊이 감사드립니다.
+
+📅 회의 일정: {date} {time}
+📍 회의 장소: {place}
+📋 주요 안건:
+{agendaList}{additionalInfo}
+
+바쁘신 중에도 꼭 참석하여 주시기 바랍니다. 우리 아이들의 밝은 미래를 위한 소중한 시간이 되겠습니다.
+
+문의: 행정실 ☎`
+                },
+                reminder: {
+                    icon: "⏰",
+                    title: "참석 확인",
+                    description: "친근한 확인 요청",
+                    template: `⏰ [{schoolName}] 학교운영위원회 정기회 참석 확인
+
+존경하는 학교운영위원님, 안녕하세요! 😊
+
+다가오는 정기회 참석 여부를 확인하고자 연락드립니다.
+
+📅 회의 일정: {date} {time}
+📍 회의 장소: {place}
+📋 논의 안건:
+{agendaList}{additionalInfo}
+
+참석 가능 여부를 회신해 주시면 회의 준비에 많은 도움이 되겠습니다.
+
+항상 학교 발전에 관심과 애정을 보여주셔서 감사합니다! 🙏
+
+회신: 행정실`
+                },
+                simple: {
+                    icon: "📱",
+                    title: "간단 버전",
+                    description: "SMS용 짧은 안내",
+                    template: `[{schoolName}] 학교운영위원회 정기회
+
+📅 {date} {time}
+📍 {place}
+📋 안건: {agendaSimple}{additionalInfo}
+
+참석 부탁드립니다.
+문의: 행정실`
+                }
+            },
+            special: {
+                urgent: {
+                    icon: "🚨",
+                    title: "긴급 소집",
+                    description: "중요성 강조",
+                    template: `🚨 [긴급] {schoolName} 학교운영위원회 임시회 소집
+
+학교운영위원님께 긴급히 연락드립니다.
+
+중요한 현안이 발생하여 임시 학교운영위원회를 개최하게 되었습니다.
+
+📅 긴급 회의: {date} {time}
+📍 회의 장소: {place}
+🔥 긴급 안건:
+{agendaList}{additionalInfo}
+
+다소 갑작스럽지만 학교 운영상 중요한 사안이므로 양해하시고 꼭 참석해 주시기 바랍니다.
+
+교육공동체 발전을 위한 여러분의 지혜가 필요합니다.
+
+긴급 연락: 행정실`
+                },
+                meeting: {
+                    icon: "⚡",
+                    title: "임시회 안내",
+                    description: "정중한 임시회",
+                    template: `⚡ [{schoolName}] 학교운영위원회 임시회 안내
+
+안녕하세요. 학교운영위원님께 연락드립니다.
+
+특별한 안건을 논의하기 위해 임시회를 개최하고자 합니다.
+
+📅 회의 일정: {date} {time}
+📍 회의 장소: {place}
+📋 임시회 안건:
+{agendaList}{additionalInfo}
+
+갑작스런 일정에도 불구하고 참석해 주시면 감사하겠습니다.
+
+학교 운영에 꼭 필요한 사안이오니 협조 부탁드립니다.
+
+문의: 행정실 ☎`
+                },
+                simple: {
+                    icon: "📱",
+                    title: "간단 버전",
+                    description: "SMS용 짧은 안내",
+                    template: `[긴급] {schoolName} 학교운영위원회 임시회
+
+📅 {date} {time}
+📍 {place}
+🔥 긴급안건: {agendaSimple}{additionalInfo}
+
+꼭 참석 부탁드립니다.
+문의: 행정실`
+                }
+            }
+        };
+
+        const emailTemplates = {
+            regular: {
+                formal: {
+                    icon: "📜",
+                    title: "공식 안내",
+                    description: "격식있는 공문",
+                    subject: "[{schoolName}] 학교운영위원회 정기회 개최 안내",
+                    template: `학교운영위원님께
+
+평소 우리 학교 교육 발전을 위해 애써주시는 데 대하여 깊이 감사드립니다.
+
+아래와 같이 학교운영위원회 정기회를 개최하오니 참석하여 주시기 바랍니다.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+■ 회의 일시: {date} {time}
+■ 회의 장소: {place}
+■ 회의 안건:
+{agendaList}
+■ 문의 사항: 행정실 (담당: ○○○)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+【추가 안내사항】{additionalInfo}
+
+참석이 어려우실 경우 회의 개최 3일 전까지 행정실로 연락 주시기 바랍니다.
+
+위원님들의 적극적인 참여와 건설적인 의견 개진을 부탁드립니다.
+
+우리 학교 교육공동체 발전을 위한 귀중한 시간이 되기를 바랍니다.
+
+감사합니다.
+
+{schoolName} 교장 ○○○ 드림
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+{schoolName}
+주소: ○○시 ○○구 ○○로 ○○
+전화: ○○-○○○○-○○○○
+이메일: ○○○@school.kr
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`
+                },
+                detailed: {
+                    icon: "📋",
+                    title: "상세 안내",
+                    description: "자세한 설명",
+                    subject: "[{schoolName}] {date} 학교운영위원회 정기회 안내",
+                    template: `학교운영위원님 안녕하세요.
+
+{schoolName} 학교운영위원회 정기회를 다음과 같이 개최하고자 하오니, 바쁘신 가운데에도 참석하여 주시기 바랍니다.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📅 회의 개요
+
+- 일시: {date} {time}
+- 장소: {place}
+- 소요 시간: 약 2시간 예정
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📋 회의 안건
+
+{agendaList}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+💡 참석 관련 안내
+
+{additionalInfo}
+
+- 회의 자료는 당일 배부 예정입니다.
+- 주차 공간이 제한되어 있으니 대중교통 이용을 권장드립니다.
+- 부득이한 사유로 참석이 어려우신 경우, 사전에 행정실로 연락 주시기 바랍니다.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+학교운영위원님의 적극적인 참여와 건설적인 의견이 우리 학교 발전의 밑거름이 됩니다.
+
+항상 학교 교육을 위해 애써주셔서 진심으로 감사드립니다.
+
+문의사항이 있으시면 언제든지 행정실로 연락 주시기 바랍니다.
+
+감사합니다.
+
+{schoolName}
+행정실 ☎ ○○-○○○○-○○○○`
+                },
+                simple: {
+                    icon: "✉️",
+                    title: "간결한 안내",
+                    description: "핵심만 전달",
+                    subject: "[{schoolName}] 학교운영위원회 정기회 ({date})",
+                    template: `학교운영위원님께
+
+학교운영위원회 정기회를 아래와 같이 개최하오니 참석 부탁드립니다.
+
+━━━━━━━━━━━━━━━━━━━━
+📅 일시: {date} {time}
+📍 장소: {place}
+📋 안건:
+{agendaList}
+━━━━━━━━━━━━━━━━━━━━
+
+{additionalInfo}
+
+참석이 어려우실 경우 행정실로 연락 주시기 바랍니다.
+
+감사합니다.
+
+{schoolName} 행정실`
+                }
+            },
+            special: {
+                urgent: {
+                    icon: "🚨",
+                    title: "긴급 소집",
+                    description: "긴급 임시회",
+                    subject: "[긴급] {schoolName} 학교운영위원회 임시회 소집",
+                    template: `학교운영위원님께
+
+긴급한 현안이 발생하여 학교운영위원회 임시회를 소집하게 되었습니다.
+
+다소 갑작스러운 일정이지만, 학교 운영상 중요한 사안이므로 꼭 참석하여 주시기 바랍니다.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🚨 긴급 회의 안내
+
+- 일시: {date} {time}
+- 장소: {place}
+- 회의 유형: 임시회
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🔥 긴급 안건
+
+{agendaList}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+⚠️ 특별 안내
+
+{additionalInfo}
+
+- 긴급 소집된 회의이므로 별도의 회의 자료는 준비되지 않았습니다.
+- 부득이한 사유로 참석이 불가능하신 경우, 즉시 행정실로 연락 주시기 바랍니다.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+급박한 상황에서 소집된 회의이지만, 학교 교육공동체의 중요한 의사결정을 위해 위원님들의 지혜가 필요합니다.
+
+바쁘신 가운데에도 적극적인 참여를 부탁드립니다.
+
+감사합니다.
+
+{schoolName} 교장 ○○○ 드림
+긴급 연락처: 행정실 ☎ ○○-○○○○-○○○○`
+                },
+                formal: {
+                    icon: "📜",
+                    title: "공식 소집",
+                    description: "격식있는 공문",
+                    subject: "[{schoolName}] 학교운영위원회 임시회 소집 공고",
+                    template: `학교운영위원님께
+
+긴급한 현안 처리를 위하여 아래와 같이 학교운영위원회 임시회를 소집하오니 참석하여 주시기 바랍니다.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+■ 회의 일시: {date} {time}
+■ 회의 장소: {place}
+■ 회의 성격: 임시회
+■ 회의 안건:
+{agendaList}
+■ 문의 사항: 행정실 (담당: ○○○)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+【특별 안내사항】{additionalInfo}
+
+급히 소집되는 회의이오나 학교 운영상 중요한 사안이므로 만시간 양해하시고 참석하여 주시기 바랍니다.
+
+참석이 불가능하신 경우 즉시 행정실로 연락 주시기 바랍니다.
+
+교육공동체 발전을 위한 여러분의 협조를 부탁드립니다.
+
+{schoolName} 교장 ○○○ 드림
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+{schoolName}
+주소: ○○시 ○○구 ○○로 ○○
+전화: ○○-○○○○-○○○○
+이메일: ○○○@school.kr
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`
+                },
+                simple: {
+                    icon: "⚡",
+                    title: "간결한 소집",
+                    description: "핵심만 전달",
+                    subject: "[긴급] {schoolName} 임시회 ({date})",
+                    template: `학교운영위원님께
+
+긴급 현안 처리를 위해 임시회를 소집합니다.
+
+━━━━━━━━━━━━━━━━━━━━
+⚡ 일시: {date} {time}
+📍 장소: {place}
+🔥 긴급안건:
+{agendaList}
+━━━━━━━━━━━━━━━━━━━━
+
+{additionalInfo}
+
+갑작스럽지만 중요한 사안이므로 꼭 참석 부탁드립니다.
+
+{schoolName} 행정실
+긴급 연락처: ○○-○○○○-○○○○`
+                }
+            }
+        };
+
+        let currentMessageType = 'sms';
+        let currentMeetingType = 'regular';
+        let currentTemplate = 'meeting';
+
+        // 메시지 유형 선택 기능
+        document.querySelectorAll('.message-type-card').forEach(card => {
+            card.addEventListener('click', function() {
+                document.querySelectorAll('.message-type-card').forEach(c => c.classList.remove('active'));
+                this.classList.add('active');
+                currentMessageType = this.dataset.msgtype;
+                updateTemplateSelector();
+                generateMessage();
+                updatePreviewTitle();
+            });
+        });
+
+        // 회의 유형 선택 기능
+        document.querySelectorAll('.meeting-type-card').forEach(card => {
+            card.addEventListener('click', function() {
+                document.querySelectorAll('.meeting-type-card').forEach(c => c.classList.remove('active'));
+                this.classList.add('active');
+                currentMeetingType = this.dataset.type;
+                updateTemplateSelector();
+                generateMessage();
+            });
+        });
+
+        function updatePreviewTitle() {
+            const title = currentMessageType === 'sms' ? '📱 메시지 미리보기' : '📧 이메일 미리보기';
+            document.getElementById('previewTitle').textContent = title;
+        }
+
+        // 템플릿 선택기 업데이트
+        function updateTemplateSelector() {
+            const templateSelector = document.getElementById('templateSelector');
+            templateSelector.innerHTML = '';
+            
+            const templates = currentMessageType === 'sms' ? smsTemplates : emailTemplates;
+            const availableTemplates = templates[currentMeetingType];
+            let firstTemplate = null;
+            
+            Object.entries(availableTemplates).forEach(([key, template], index) => {
+                if (index === 0) firstTemplate = key;
+                
+                const card = document.createElement('div');
+                card.className = 'template-card';
+                if (index === 0) card.classList.add('active');
+                card.dataset.template = key;
+                
+                card.innerHTML = `
+                    <div class="icon">${template.icon}</div>
+                    <h3>${template.title}</h3>
+                    <p>${template.description}</p>
+                `;
+                
+                card.addEventListener('click', function() {
+                    document.querySelectorAll('.template-card').forEach(c => c.classList.remove('active'));
+                    this.classList.add('active');
+                    currentTemplate = this.dataset.template;
+                    generateMessage();
+                });
+                
+                templateSelector.appendChild(card);
+            });
+            
+            currentTemplate = firstTemplate;
+        }
+
+        // 입력 필드 변경 시 자동 업데이트
+        document.querySelectorAll('input, textarea').forEach(input => {
+            input.addEventListener('input', generateMessage);
+        });
+        
+        // 안건 입력 필드 이벤트 리스너
+        document.addEventListener('input', function(e) {
+            if (e.target.classList.contains('agenda-input')) {
+                generateMessage();
+            }
+        });
+
+        // 오늘 날짜를 기본값으로 설정
+        document.getElementById('meetingDate').value = new Date().toISOString().split('T')[0];
+
+        function generateMessage() {
+            const schoolName = document.getElementById('schoolName').value || '{학교명}';
+            const meetingDate = document.getElementById('meetingDate').value;
+            const meetingTime = document.getElementById('meetingTime').value;
+            const meetingPlace = document.getElementById('meetingPlace').value || '{장소}';
+            const additionalInfo = document.getElementById('additionalInfo').value;
+            
+            // 안건 목록 수집
+            const agendaInputs = document.querySelectorAll('.agenda-input');
+            const agendaItems = Array.from(agendaInputs)
+                .map(input => input.value.trim())
+                .filter(item => item !== '');
+            
+            // 안건 목록 포맷팅 (일반)
+            let agendaList = '';
+            if (agendaItems.length > 0) {
+                agendaList = agendaItems.map((item, index) => `   ${index + 1}. ${item}`).join('\n');
+            } else {
+                agendaList = currentMeetingType === 'regular' 
+                    ? '   • 학교 운영 전반에 관한 사항'
+                    : '   • 긴급 현안 처리';
+            }
+            
+            // 안건 목록 포맷팅 (간단 버전용)
+            let agendaSimple = '';
+            if (agendaItems.length > 0) {
+                if (agendaItems.length === 1) {
+                    agendaSimple = agendaItems[0];
+                } else {
+                    agendaSimple = agendaItems[0] + ' 등 ' + agendaItems.length + '건';
+                }
+            } else {
+                agendaSimple = currentMeetingType === 'regular' ? '학교 운영 전반' : '긴급 현안';
+            }
+            
+            // 선택된 템플릿 찾기
+            const templates = currentMessageType === 'sms' ? smsTemplates : emailTemplates;
+            const template = templates[currentMeetingType][currentTemplate];
+            
+            // 날짜 포맷 변경
+            let formattedDate = '{날짜}';
+            if (meetingDate) {
+                const date = new Date(meetingDate);
+                const month = date.getMonth() + 1;
+                const day = date.getDate();
+                const weekdays = ['일', '월', '화', '수', '목', '금', '토'];
+                const weekday = weekdays[date.getDay()];
+                formattedDate = `${month}월 ${day}일(${weekday})`;
+            }
+            
+            // 시간 포맷 변경
+            let formattedTime = '{시간}';
+            if (meetingTime) {
+                const [hour, minute] = meetingTime.split(':');
+                const hourNum = parseInt(hour);
+                const ampm = hourNum >= 12 ? '오후' : '오전';
+                const displayHour = hourNum > 12 ? hourNum - 12 : (hourNum === 0 ? 12 : hourNum);
+                formattedTime = `${ampm} ${displayHour}:${minute}`;
+            }
+            
+            // 추가 정보 포맷
+            let additionalText = '';
+            if (currentMessageType === 'email') {
+                additionalText = additionalInfo ? `\n${additionalInfo}` : '\n(별도 안내사항 없음)';
+            } else {
+                additionalText = additionalInfo ? `\n※ ${additionalInfo}` : '';
+            }
+            
+            // 메시지 생성
+            let message = template.template
+                .replace(/{schoolName}/g, schoolName)
+                .replace(/{date}/g, formattedDate)
+                .replace(/{time}/g, formattedTime)
+                .replace(/{place}/g, meetingPlace)
+                .replace(/{agendaList}/g, agendaList)
+                .replace(/{agendaSimple}/g, agendaSimple)
+                .replace(/{additionalInfo}/g, additionalText);
+            
+            // 이메일인 경우 제목 표시
+            if (currentMessageType === 'email') {
+                const subject = template.subject
+                    .replace(/{schoolName}/g, schoolName)
+                    .replace(/{date}/g, formattedDate);
+                
+                document.getElementById('emailSubjectContainer').style.display = 'block';
+                document.getElementById('emailSubject').textContent = subject;
+            } else {
+                document.getElementById('emailSubjectContainer').style.display = 'none';
+            }
+            
+            // 미리보기 업데이트
+            document.getElementById('messagePreview').textContent = message;
+            
+            // 글자 수 계산 및 메시지 타입 안내
+            const charCount = message.length;
+            const charCountElement = document.getElementById('charCount');
+            
+            if (currentMessageType === 'email') {
+                charCountElement.textContent = `${charCount}자 (이메일)`;
+                charCountElement.classList.remove('warning');
+            } else {
+                if (charCount <= 90) {
+                    charCountElement.textContent = `${charCount}자 (SMS 전송 가능)`;
+                    charCountElement.classList.remove('warning');
+                } else if (charCount <= 2000) {
+                    charCountElement.textContent = `${charCount}자 (LMS 권장 - 긴 메시지)`;
+                    charCountElement.classList.remove('warning');
+                } else {
+                    charCountElement.textContent = `${charCount}자 (너무 길어요! 줄여주세요)`;
+                    charCountElement.classList.add('warning');
+                }
+            }
+        }
+
+        function addAgenda() {
+            const container = document.getElementById('agendaContainer');
+            const agendaItem = document.createElement('div');
+            agendaItem.className = 'agenda-item';
+            
+            agendaItem.innerHTML = `
+                <input type="text" class="agenda-input" placeholder="안건을 입력하세요">
+                <button type="button" class="remove-agenda-btn" onclick="removeAgenda(this)">❌</button>
+            `;
+            
+            container.appendChild(agendaItem);
+            updateRemoveButtons();
+            agendaItem.querySelector('.agenda-input').focus();
+        }
+
+        function removeAgenda(button) {
+            const container = document.getElementById('agendaContainer');
+            const agendaItem = button.parentElement;
+            
+            if (container.children.length > 1) {
+                agendaItem.remove();
+                updateRemoveButtons();
+                generateMessage();
+            }
+        }
+
+        function updateRemoveButtons() {
+            const container = document.getElementById('agendaContainer');
+            const removeButtons = container.querySelectorAll('.remove-agenda-btn');
+            
+            if (container.children.length <= 1) {
+                removeButtons.forEach(btn => btn.style.display = 'none');
+            } else {
+                removeButtons.forEach(btn => btn.style.display = 'block');
+            }
+        }
+
+        function copyMessage() {
+            let textToCopy = '';
+            
+            if (currentMessageType === 'email') {
+                const subject = document.getElementById('emailSubject').textContent;
+                const message = document.getElementById('messagePreview').textContent;
+                textToCopy = `제목: ${subject}\n\n${message}`;
+            } else {
+                textToCopy = document.getElementById('messagePreview').textContent;
+            }
+            
+            navigator.clipboard.writeText(textToCopy).then(function() {
+                showNotification();
+            });
+        }
+
+        function showNotification() {
+            const notification = document.getElementById('notification');
+            notification.classList.add('show');
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // 초기화
+        updateTemplateSelector();
+        generateMessage();
+        updatePreviewTitle();
+    </script>
+</body>
+</html>
